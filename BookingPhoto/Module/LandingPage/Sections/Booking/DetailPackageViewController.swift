@@ -1,19 +1,21 @@
 //
-//  ViewController.swift
+//  DetailPackageViewController.swift
 //  BookingPhoto
 //
-//  Created by Bảo Toàn on 3/1/26.
+//  Created by Bảo Toàn on 25/2/26.
 //
 
 import UIKit
 
-class ViewController: UIViewController {
+class DetailPackageViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
         // Do any additional setup after loading the view.
     }
+    
 
+   
 
 }
-

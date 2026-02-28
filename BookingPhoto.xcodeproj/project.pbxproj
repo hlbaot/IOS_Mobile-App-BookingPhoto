@@ -6,12 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		1303025F2F321AF800214915 /* ViewAnimator in Frameworks */ = {isa = PBXBuildFile; productRef = 1303025E2F321AF800214915 /* ViewAnimator */; };
+		133B85502F4C809B000AAC85 /* Toast in Frameworks */ = {isa = PBXBuildFile; productRef = 133B854F2F4C809B000AAC85 /* Toast */; };
+		133B85A22F4C900D000AAC85 /* SwiftMessages in Frameworks */ = {isa = PBXBuildFile; productRef = 133B85A12F4C900D000AAC85 /* SwiftMessages */; };
+		133B86D72F52A0DF000AAC85 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 133B86D62F52A0DF000AAC85 /* Kingfisher */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		137C52F62F08A9F600E39DC4 /* BookingPhoto.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BookingPhoto.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		137C53082F08A9F700E39DC4 /* Exceptions for "BookingPhoto" folder in "BookingPhoto" target */ = {
+		137C53822F091F6400E39DC4 /* Exceptions for "BookingPhoto" folder in "BookingPhoto" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -24,7 +31,7 @@
 		137C52F82F08A9F600E39DC4 /* BookingPhoto */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				137C53082F08A9F700E39DC4 /* Exceptions for "BookingPhoto" folder in "BookingPhoto" target */,
+				137C53822F091F6400E39DC4 /* Exceptions for "BookingPhoto" folder in "BookingPhoto" target */,
 			);
 			path = BookingPhoto;
 			sourceTree = "<group>";
@@ -36,6 +43,10 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				133B86D72F52A0DF000AAC85 /* Kingfisher in Frameworks */,
+				133B85502F4C809B000AAC85 /* Toast in Frameworks */,
+				133B85A22F4C900D000AAC85 /* SwiftMessages in Frameworks */,
+				1303025F2F321AF800214915 /* ViewAnimator in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +89,10 @@
 			);
 			name = BookingPhoto;
 			packageProductDependencies = (
+				1303025E2F321AF800214915 /* ViewAnimator */,
+				133B854F2F4C809B000AAC85 /* Toast */,
+				133B85A12F4C900D000AAC85 /* SwiftMessages */,
+				133B86D62F52A0DF000AAC85 /* Kingfisher */,
 			);
 			productName = BookingPhoto;
 			productReference = 137C52F62F08A9F600E39DC4 /* BookingPhoto.app */;
@@ -107,6 +122,12 @@
 			);
 			mainGroup = 137C52ED2F08A9F600E39DC4;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1303025D2F321AF800214915 /* XCRemoteSwiftPackageReference "ViewAnimator" */,
+				133B854E2F4C809B000AAC85 /* XCRemoteSwiftPackageReference "Toast-Swift" */,
+				133B85A02F4C900D000AAC85 /* XCRemoteSwiftPackageReference "SwiftMessages" */,
+				133B86D52F52A0DF000AAC85 /* XCRemoteSwiftPackageReference "Kingfisher" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 137C52F72F08A9F600E39DC4 /* Products */;
 			projectDirPath = "";
@@ -150,7 +171,6 @@
 				INFOPLIST_FILE = BookingPhoto/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -182,7 +202,6 @@
 				INFOPLIST_FILE = BookingPhoto/Info.plist;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
-				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -345,6 +364,64 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1303025D2F321AF800214915 /* XCRemoteSwiftPackageReference "ViewAnimator" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/marcosgriselli/ViewAnimator";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.1.0;
+			};
+		};
+		133B854E2F4C809B000AAC85 /* XCRemoteSwiftPackageReference "Toast-Swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/scalessec/Toast-Swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.1;
+			};
+		};
+		133B85A02F4C900D000AAC85 /* XCRemoteSwiftPackageReference "SwiftMessages" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SwiftKickMobile/SwiftMessages";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.0.2;
+			};
+		};
+		133B86D52F52A0DF000AAC85 /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.7.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1303025E2F321AF800214915 /* ViewAnimator */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1303025D2F321AF800214915 /* XCRemoteSwiftPackageReference "ViewAnimator" */;
+			productName = ViewAnimator;
+		};
+		133B854F2F4C809B000AAC85 /* Toast */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 133B854E2F4C809B000AAC85 /* XCRemoteSwiftPackageReference "Toast-Swift" */;
+			productName = Toast;
+		};
+		133B85A12F4C900D000AAC85 /* SwiftMessages */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 133B85A02F4C900D000AAC85 /* XCRemoteSwiftPackageReference "SwiftMessages" */;
+			productName = SwiftMessages;
+		};
+		133B86D62F52A0DF000AAC85 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 133B86D52F52A0DF000AAC85 /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 137C52EE2F08A9F600E39DC4 /* Project object */;
 }
