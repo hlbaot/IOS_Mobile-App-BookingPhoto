@@ -57,11 +57,30 @@ final class LandingViewController: UIViewController {
         return view
     }()
     
-    private let mainLanding: UIView = {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        return view
+    // ScrollView cuộn dọc toàn bộ nội dung
+    private let scrollView: UIScrollView = {
+        let sv = UIScrollView()
+        sv.showsVerticalScrollIndicator = true
+        sv.alwaysBounceVertical = true
+        sv.translatesAutoresizingMaskIntoConstraints = false
+        return sv
     }()
+    
+    // StackView chứa toàn bộ nội dung bên trong scrollView
+    private let contentStack: UIStackView = {
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = 24
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
+    }()
+    
+    // MARK: - Child Views
+    let introView = IntroduceView()
+    let bookingView = BookingView()
+    let feedbackView = FeedbackViewController()
     
     // MARK: - Lifecycle
     
@@ -73,9 +92,12 @@ final class LandingViewController: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-                
+        
         // Cập nhật header theo trạng thái login
         updateHeaderUI()
+        
+        // Cập nhật email trong form feedback
+        feedbackView.refreshEmail()
         
         let animations: [AnimationType] = [
             AnimationType.from(direction: .bottom, offset: 30),
@@ -92,25 +114,32 @@ final class LandingViewController: UIViewController {
     
     private func setupUI() {
         view.backgroundColor = .black
-        addSubview()
-        setupHeader()
-        setupMain()
-    }
-    
-    private func addSubview() {
+        
+        // 1. Add scrollView vào view chính
+        view.addSubview(scrollView)
+        
+        // 2. Add contentStack vào scrollView
+        scrollView.addSubview(contentStack)
+        
+        // 3. Add các section vào contentStack
+        contentStack.addArrangedSubview(introView)
+        contentStack.addArrangedSubview(bookingView)
+        contentStack.addArrangedSubview(feedbackView)
+        
+        // 4. Add header lên trên cùng (floating)
         view.addSubview(header)
-        view.addSubview(mainLanding)
-        view.bringSubviewToFront(header)
+        
+        setupHeader()
+        setupScrollViewLayout()
     }
     
     private func setupHeader() {
-        // Add subviews
         header.addSubview(emailUser)
         header.addSubview(userIcon)
         header.addSubview(nameApp)
         header.addSubview(logoutButton)
         
-        // Đặt khung header ở phía trên màn hình (cách top 70), kéo full chiều ngang, cao 80pt
+        // Header cố định phía trên màn hình
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: view.topAnchor, constant: 70),
             header.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -118,13 +147,13 @@ final class LandingViewController: UIViewController {
             header.heightAnchor.constraint(equalToConstant: 80)
         ])
         
-        // Kích thước cố định cho icon user ở header (60x60)
+        // Kích thước icon user
         NSLayoutConstraint.activate([
             userIcon.widthAnchor.constraint(equalToConstant: 60),
             userIcon.heightAnchor.constraint(equalToConstant: 60)
         ])
         
-        // Căn vị trí các phần tử trong header:
+        // Vị trí các phần tử trong header
         NSLayoutConstraint.activate([
             emailUser.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
             emailUser.centerYAnchor.constraint(equalTo: header.centerYAnchor),
@@ -132,11 +161,9 @@ final class LandingViewController: UIViewController {
             nameApp.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
             nameApp.centerYAnchor.constraint(equalTo: header.centerYAnchor),
             
-            // User icon (khi chưa login)
             userIcon.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
             userIcon.centerYAnchor.constraint(equalTo: header.centerYAnchor),
             
-            // Logout button (khi đã login)
             logoutButton.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
             logoutButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
             logoutButton.widthAnchor.constraint(equalToConstant: 44),
@@ -146,36 +173,28 @@ final class LandingViewController: UIViewController {
         ])
     }
     
-    //import 3 page
-    let introView = IntroduceView()
-    let bookingView = BookingView()
-    let feedbackView = FeedbackViewController()
-    
-    private func setupMain() {
-        let mainStack = UIStackView(arrangedSubviews: [
-            introView,
-            bookingView
-        ])
-        mainStack.axis = .vertical
-        mainStack.alignment = .fill
-        mainStack.distribution = .fill
-        mainStack.spacing = 24
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
-        
-        mainLanding.addSubview(mainStack)
-        
-        // Đặt mainLanding chiếm toàn bộ màn hình trong safe area (tràn từ trên xuống dưới)
+    private func setupScrollViewLayout() {
+        // ScrollView full-screen trong safe area
         NSLayoutConstraint.activate([
-            mainLanding.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            mainLanding.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            mainLanding.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            mainLanding.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            
-            mainStack.topAnchor.constraint(equalTo: mainLanding.topAnchor, constant: 100),
-            mainStack.leadingAnchor.constraint(equalTo: mainLanding.leadingAnchor, constant: 16),
-            mainStack.trailingAnchor.constraint(equalTo: mainLanding.trailingAnchor, constant: -16),
-            mainStack.bottomAnchor.constraint(lessThanOrEqualTo: mainLanding.bottomAnchor, constant: -24)
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+        
+        // ContentStack pin vào scrollView.contentLayoutGuide
+        NSLayoutConstraint.activate([
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 100),
+            contentStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 16),
+            contentStack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -16),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24)
+        ])
+        
+        // ContentStack width = scrollView width - 32 (padding 16 mỗi bên)
+        contentStack.widthAnchor.constraint(
+            equalTo: scrollView.frameLayoutGuide.widthAnchor,
+            constant: -32
+        ).isActive = true
     }
     
     // MARK: - Render UI theo ViewModel
@@ -183,14 +202,12 @@ final class LandingViewController: UIViewController {
     
     private func updateHeaderUI() {
         if viewModel.isLoggedIn {
-            // Đã đăng nhập → hiện email + logout, ẩn icon + tên app
             emailUser.text = viewModel.emailText
             emailUser.isHidden = false
             logoutButton.isHidden = false
             userIcon.isHidden = true
             nameApp.isHidden = true
         } else {
-            // Chưa đăng nhập → hiện icon + tên app, ẩn email + logout
             emailUser.isHidden = true
             logoutButton.isHidden = true
             userIcon.isHidden = false
@@ -203,15 +220,24 @@ final class LandingViewController: UIViewController {
     private func setupAction() {
         userIcon.addTarget(self, action: #selector(userIconTapped), for: .touchUpInside)
         logoutButton.addTarget(self, action: #selector(logoutTapped), for: .touchUpInside)
+        bookingView.onTapPackage = { [weak self] item in
+            if self?.viewModel.isLoggedIn == true{
+                self?.navigationController?.pushViewController(DetailPackageVC(item: item), animated: true)
+            }else{
+                self?.userIconTapped()
+            }
+            
+        }
     }
     
     @objc private func userIconTapped() {
-        navigationController?.pushViewController(AuthViewController(), animated: true) // navigate có nút back
+        navigationController?.pushViewController(AuthViewController(), animated: true)
     }
     
     @objc private func logoutTapped() {
         viewModel.logout()
         updateHeaderUI()
+        feedbackView.refreshEmail()
         print("🔓 Đã đăng xuất")
         view.makeToast("Đăng xuất thành công!", position: .top)
     }

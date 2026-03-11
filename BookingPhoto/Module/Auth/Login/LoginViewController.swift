@@ -3,16 +3,9 @@ import Toast
 
 class LoginViewController: UIViewController {
     
-    // =====================================================
-    // MARK: - VIEW MODEL
-    // =====================================================
-    
     private let loginVM = LoginViewModel(loginService: LoginService())
     
-    // =====================================================
-    // MARK: - UI COMPONENTS
-    // =====================================================
-
+    // Ảnh nền của màn login.
     private let backgroundSignIn: UIImageView = {
         let img = UIImageView()
         img.image = UIImage(named: "imgAuth2")
@@ -21,6 +14,7 @@ class LoginViewController: UIViewController {
         return img
     }()
 
+    // Tiêu đề ở đầu màn hình.
     private let textTittle: UILabel = {
         let label = UILabel()
         label.text = "Hello,\nSign In"
@@ -31,6 +25,7 @@ class LoginViewController: UIViewController {
         return label
     }()
 
+    // Khối chứa form ở nửa dưới màn hình.
     private let container: UIView = {
         let v = UIView()
         v.layer.cornerRadius = 40
@@ -40,6 +35,7 @@ class LoginViewController: UIViewController {
         return v
     }()
 
+    // Gradient nền của khối form.
     private let gradientLayer: CAGradientLayer = {
         let l = CAGradientLayer()
         l.colors = [
@@ -52,10 +48,7 @@ class LoginViewController: UIViewController {
         return l
     }()
 
-    // =====================================================
-    // MARK: - FORM COMPONENTS
-    // =====================================================
-
+    // Label Email.
     private let textEmail: UILabel = {
         let label = UILabel()
         label.text = "Email"
@@ -64,6 +57,7 @@ class LoginViewController: UIViewController {
         return label
     }()
 
+    // Ô nhập email.
     private let inputEmail: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Enter your email"
@@ -73,6 +67,7 @@ class LoginViewController: UIViewController {
         return tf
     }()
     
+    // Label báo lỗi email.
     private let errorEmail: UILabel = {
         let label = UILabel()
         label.text = ""
@@ -83,6 +78,7 @@ class LoginViewController: UIViewController {
         return label
     }()
 
+    // Label Password.
     private let textPass: UILabel = {
         let label = UILabel()
         label.text = "Password"
@@ -91,6 +87,7 @@ class LoginViewController: UIViewController {
         return label
     }()
 
+    // Ô nhập password.
     private let inputPass: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Enter your password"
@@ -99,6 +96,7 @@ class LoginViewController: UIViewController {
         return tf
     }()
     
+    // Label báo lỗi password.
     private let errorPass: UILabel = {
         let label = UILabel()
         label.text = ""
@@ -109,6 +107,7 @@ class LoginViewController: UIViewController {
         return label
     }()
 
+    // Nút submit login.
     private let loginButton: UIButton = {
         let btn = UIButton(type: .system)
         btn.setTitle("Login", for: .normal)
@@ -118,16 +117,10 @@ class LoginViewController: UIViewController {
         return btn
     }()
 
-    // =====================================================
-    // MARK: - CONSTRAINTS
-    // =====================================================
-
+    // Constraint để animate và đổi layout khi xoay màn hình.
     private var containerHeightConstraint: NSLayoutConstraint!
     private var containerBottomConstraint: NSLayoutConstraint!
 
-    // =====================================================
-    // MARK: - LIFE CYCLE
-    // =====================================================
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -135,19 +128,17 @@ class LoginViewController: UIViewController {
         setupActions()
     }
 
-    // =====================================================
-    // MARK: - SETUP UI
-    // =====================================================
 
+    // Setup tổng UI của màn login.
     private func setupUI() {
         view.backgroundColor = .black
         addSubviews()
         setupBackground()
         setupTitle()
-        setupContainer()
+        formLogin()
     }
 
-    // Add root views only
+    // Add các view gốc vào màn hình.
     private func addSubviews() {
         view.addSubview(backgroundSignIn)
         view.sendSubviewToBack(backgroundSignIn)
@@ -155,7 +146,7 @@ class LoginViewController: UIViewController {
         view.addSubview(container)
     }
     
-    // Setup background and its constraints
+    // Layout cho ảnh nền.
     private func setupBackground() {
         NSLayoutConstraint.activate([
             backgroundSignIn.topAnchor.constraint(equalTo: view.topAnchor),
@@ -165,7 +156,7 @@ class LoginViewController: UIViewController {
         ])
     }
     
-    // Setup title and its constraints
+    // Layout cho tiêu đề.
     private func setupTitle() {
         NSLayoutConstraint.activate([
             textTittle.leadingAnchor.constraint(
@@ -179,55 +170,48 @@ class LoginViewController: UIViewController {
         ])
     }
     
-    // Setup container's subviews and constraints
-    private func setupContainer() {
+    // Tạo form login và layout cho form.
+    private func formLogin() {
         // Add gradient layer
         container.layer.insertSublayer(gradientLayer, at: 0)
-        
+
+        // Style input/button trước khi add vào form.
+        styleInput(inputEmail)
+        styleInput(inputPass)
+        styleButton(loginButton)
+
+        // Card chứa form cho bố cục gọn hơn.
+        let formCard = UIView()
+        formCard.backgroundColor = UIColor.white.withAlphaComponent(0.08)
+        formCard.layer.cornerRadius = 20
+        formCard.layer.borderWidth = 1
+        formCard.layer.borderColor = UIColor.white.withAlphaComponent(0.15).cgColor
+        formCard.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(formCard)
+
         // ===== Email Group =====
-        let emailGroup = UIStackView(arrangedSubviews: [
-            textEmail,
-            inputEmail,
-            errorEmail
-        ])
+        let emailGroup = UIStackView(arrangedSubviews: [textEmail, inputEmail, errorEmail])
         emailGroup.axis = .vertical
-        emailGroup.alignment = .leading
-        emailGroup.spacing = 6
+        emailGroup.alignment = .fill
+        emailGroup.spacing = 8
 
         // ===== Password Group =====
-        let passGroup = UIStackView(arrangedSubviews: [
-            textPass,
-            inputPass,
-            errorPass
-        ])
+        let passGroup = UIStackView(arrangedSubviews: [textPass, inputPass, errorPass])
         passGroup.axis = .vertical
-        passGroup.alignment = .leading
-        passGroup.spacing = 6
+        passGroup.alignment = .fill
+        passGroup.spacing = 8
 
         // ===== MAIN STACK =====
-        let containerStack = UIStackView(arrangedSubviews: [
-            emailGroup,
-            passGroup,
-            loginButton
-        ])
-        containerStack.axis = .vertical // xep thanh cot
-        containerStack.spacing = 20
-        containerStack.alignment = .center
+        let containerStack = UIStackView(arrangedSubviews: [emailGroup, passGroup, loginButton])
+        containerStack.axis = .vertical
+        containerStack.spacing = 22
+        containerStack.alignment = .fill
         containerStack.translatesAutoresizingMaskIntoConstraints = false
+        formCard.addSubview(containerStack)
 
-        container.addSubview(containerStack)
-
-        // Width cho input + button (nằm giữa)
         [inputEmail, inputPass, loginButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
-            $0.widthAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.85).isActive = true
-            $0.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        }
-        
-        // Width cho error labels
-        [errorEmail, errorPass].forEach {
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            $0.widthAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.85).isActive = true
+            $0.heightAnchor.constraint(equalToConstant: 50).isActive = true
         }
 
         // Container constraints
@@ -243,9 +227,16 @@ class LoginViewController: UIViewController {
         NSLayoutConstraint.activate([
             container.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             container.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            containerStack.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            containerStack.centerYAnchor.constraint(equalTo: container.centerYAnchor)
+
+            formCard.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            formCard.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
+            formCard.topAnchor.constraint(equalTo: container.topAnchor, constant: 36),
+            formCard.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -36),
+
+            containerStack.leadingAnchor.constraint(equalTo: formCard.leadingAnchor, constant: 18),
+            containerStack.trailingAnchor.constraint(equalTo: formCard.trailingAnchor, constant: -18),
+            containerStack.topAnchor.constraint(equalTo: formCard.topAnchor, constant: 18),
+            containerStack.bottomAnchor.constraint(equalTo: formCard.bottomAnchor, constant: -18)
         ])
         
         view.layoutIfNeeded()
@@ -263,16 +254,30 @@ class LoginViewController: UIViewController {
         }
     }
 
-    // =====================================================
-    // MARK: - ACTIONS
-    // =====================================================
+    // Style chung cho các ô input.
+    private func styleInput(_ textField: UITextField) {
+        textField.backgroundColor = UIColor.white.withAlphaComponent(0.92)
+        textField.textColor = .black
+        textField.layer.cornerRadius = 10
+        textField.layer.masksToBounds = true
+        textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1))
+        textField.leftViewMode = .always
+    }
 
-    // action login
-    
+    // Style chung cho nút chính.
+    private func styleButton(_ button: UIButton) {
+        button.backgroundColor = .systemBlue
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        button.layer.cornerRadius = 12
+    }
+
+    // Gắn sự kiện tap cho nút Login.
     private func setupActions() {
         loginButton.addTarget(self, action: #selector(handleLogin), for: .touchUpInside)
     }
     
+    // Validate và gọi API login.
     @objc private func handleLogin() {
         // 1. Ẩn tất cả error messages
         hideAllErrors()
@@ -313,8 +318,7 @@ class LoginViewController: UIViewController {
         }
     }
     
-   // validate form
-    
+    // Kiểm tra dữ liệu nhập trước khi login.
     private func validateForm() -> Bool {
         var isValid = true
         
@@ -342,17 +346,20 @@ class LoginViewController: UIViewController {
         return isValid
     }
     
+    // Kiểm tra định dạng email.
     private func isValidEmail(_ email: String) -> Bool {
         let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
         let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
         return emailPredicate.evaluate(with: email)
     }
     
+    // Hiện lỗi tại label tương ứng.
     private func showError(for label: UILabel, message: String) {
         label.text = message
         label.isHidden = false
     }
     
+    // Ẩn toàn bộ lỗi cũ.
     private func hideAllErrors() {
         errorEmail.isHidden = true
         errorPass.isHidden = true
@@ -360,6 +367,7 @@ class LoginViewController: UIViewController {
 
     // màn hình xoay ngang
 
+    // Update layout khi xoay màn hình.
     override func viewWillTransition(
         to size: CGSize,
         with coordinator: UIViewControllerTransitionCoordinator
@@ -373,11 +381,9 @@ class LoginViewController: UIViewController {
         })
     }
 
-        // gradient container
-
+    // Cập nhật frame gradient sau khi layout xong.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         gradientLayer.frame = container.bounds
     }
 }
-

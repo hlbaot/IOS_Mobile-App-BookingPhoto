@@ -1,8 +1,8 @@
 import UIKit
-import Kingfisher
 
 final class BookingView: UIView {
     private let viewModel = BookingViewModel()
+    var onTapPackage: ((Package) -> Void)?
 
     private let titleLabel: UILabel = {
         let label = UILabel()
@@ -12,14 +12,14 @@ final class BookingView: UIView {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
-
+    //cuộn
     private let scrollView: UIScrollView = {
         let view = UIScrollView()
         view.showsHorizontalScrollIndicator = true // hiển thị thanh cuộn ngang
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
-
+    // ngăn xếp
     private let packageStack: UIStackView = {
         let stack = UIStackView()
         stack.axis = .horizontal
@@ -76,79 +76,17 @@ final class BookingView: UIView {
             self?.renderPackages()
         }
     }
-
+    
     private func renderPackages() {
         packageStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
 
         for item in viewModel.listPackage {
-            packageStack.addArrangedSubview(makeCard(for: item))
+            let card = CardView()
+            card.configure(item: item)
+            card.onTap = { [weak self] in
+                self?.onTapPackage?(item)
+            }
+            packageStack.addArrangedSubview(card)
         }
-    }
-
-    private func makeCard(for item: Package) -> UIView {
-        let card = UIView()
-        card.backgroundColor = UIColor(white: 1.0, alpha: 0.12)
-        card.layer.cornerRadius = 14
-        card.clipsToBounds = true
-        card.translatesAutoresizingMaskIntoConstraints = false
-        card.widthAnchor.constraint(equalToConstant: 250).isActive = true
-        card.heightAnchor.constraint(equalToConstant: 300).isActive = true
-        
-        let imageView = UIImageView()
-        if let urls = item.imageUrls,
-           urls.indices.contains(0),
-           let url = URL(string: urls[0]) {
-
-            imageView.kf.setImage(with: url)
-        }
-        imageView.contentMode = .scaleAspectFill
-        imageView.backgroundColor = UIColor(white: 1.0, alpha: 0.08)
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-
-        let overlay = UIView()
-        overlay.backgroundColor = UIColor.black.withAlphaComponent(0.55)
-        overlay.translatesAutoresizingMaskIntoConstraints = false
-
-        let nameLabel = UILabel()
-        nameLabel.textColor = .white
-        nameLabel.font = UIFont.systemFont(ofSize: 17, weight: .bold)
-        nameLabel.numberOfLines = 1
-        nameLabel.text = item.name
-        nameLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        let descriptionLabel = UILabel()
-        descriptionLabel.textColor = UIColor.white.withAlphaComponent(0.92)
-        descriptionLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
-        descriptionLabel.numberOfLines = 3
-        descriptionLabel.text = item.description ?? ""
-        descriptionLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        card.addSubview(imageView)
-        card.addSubview(overlay)
-        overlay.addSubview(nameLabel)
-        overlay.addSubview(descriptionLabel)
-
-        NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: card.topAnchor),
-            imageView.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            imageView.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-
-            overlay.leadingAnchor.constraint(equalTo: card.leadingAnchor),
-            overlay.trailingAnchor.constraint(equalTo: card.trailingAnchor),
-            overlay.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            overlay.heightAnchor.constraint(greaterThanOrEqualToConstant: 90),
-
-            nameLabel.topAnchor.constraint(equalTo: overlay.topAnchor, constant: 10),
-            nameLabel.leadingAnchor.constraint(equalTo: overlay.leadingAnchor, constant: 12),
-            nameLabel.trailingAnchor.constraint(equalTo: overlay.trailingAnchor, constant: -12),
-
-            descriptionLabel.topAnchor.constraint(equalTo: nameLabel.bottomAnchor, constant: 4),
-            descriptionLabel.leadingAnchor.constraint(equalTo: overlay.leadingAnchor, constant: 12),
-            descriptionLabel.trailingAnchor.constraint(equalTo: overlay.trailingAnchor, constant: -12),
-            descriptionLabel.bottomAnchor.constraint(equalTo: overlay.bottomAnchor, constant: -12)
-        ])
-
-        return card
     }
 }

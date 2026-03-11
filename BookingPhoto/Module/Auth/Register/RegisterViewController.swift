@@ -3,17 +3,10 @@ import Toast
 import SwiftMessages
 
 class RegisterViewController: UIViewController {
-    
-    // =====================================================
-    // MARK: - VIEW MODEL
-    // =====================================================
-    
+  
     private let registerVM = RegisterViewModel(signUpService: SignUpService())
-    
-    // =====================================================
-    // MARK: - GIAO DIỆN
-    // =====================================================
 
+    // Ảnh nền của màn register.
     private let backgroundSignUp: UIImageView = {
         let img = UIImageView()
         img.image = UIImage(named: "imgAuth2")
@@ -22,6 +15,7 @@ class RegisterViewController: UIViewController {
         return img
     }()
 
+    // Tiêu đề ở đầu màn hình.
     private let textTittle: UILabel = {
         let label = UILabel()
         label.text = "Welcome,\nSign Up"
@@ -32,6 +26,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Khối chứa form ở nửa dưới màn hình.
     private let container: UIView = {
         let v = UIView()
         v.layer.cornerRadius = 40
@@ -41,6 +36,7 @@ class RegisterViewController: UIViewController {
         return v
     }()
 
+    // Gradient nền của khối form.
     private let gradientLayer: CAGradientLayer = {
         let l = CAGradientLayer()
         l.colors = [
@@ -53,10 +49,7 @@ class RegisterViewController: UIViewController {
         return l
     }()
 
-    // =====================================================
-    // MARK: - FORM ĐĂNG KÝ
-    // =====================================================
-
+    // Label Email.
     private let textEmail: UILabel = {
         let label = UILabel()
         label.text = "Email"
@@ -65,6 +58,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Ô nhập email.
     private let inputEmail: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Enter your email"
@@ -75,6 +69,7 @@ class RegisterViewController: UIViewController {
         return tf
     }()
     
+    // Label báo lỗi email.
     private let errorEmail: UILabel = {
         let label = UILabel()
         label.text = ""
@@ -85,6 +80,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Label Password.
     private let textPass: UILabel = {
         let label = UILabel()
         label.text = "Password"
@@ -93,6 +89,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Ô nhập password.
     private let inputPass: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Enter your password"
@@ -103,6 +100,7 @@ class RegisterViewController: UIViewController {
         return tf
     }()
     
+    // Label báo lỗi password.
     private let errorPass: UILabel = {
         let label = UILabel()
         label.text = ""
@@ -113,6 +111,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Label Confirm Password.
     private let textConfirmPass: UILabel = {
         let label = UILabel()
         label.text = "Confirm Password"
@@ -121,6 +120,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Ô nhập lại password.
     private let inputConfirmPass: UITextField = {
         let tf = UITextField()
         tf.placeholder = "Re-enter your password"
@@ -130,6 +130,7 @@ class RegisterViewController: UIViewController {
         return tf
     }()
     
+    // Label báo lỗi confirm password.
     private let errorConfirmPass: UILabel = {
         let label = UILabel()
         label.text = ""
@@ -140,6 +141,7 @@ class RegisterViewController: UIViewController {
         return label
     }()
 
+    // Nút submit register.
     private let registerButton: UIButton = {
         let btn = UIButton(type: .system)
         btn.setTitle("Register", for: .normal)
@@ -149,6 +151,7 @@ class RegisterViewController: UIViewController {
         return btn
     }()
 
+    // Constraint để animate và đổi layout khi xoay màn hình.
     private var containerHeightConstraint: NSLayoutConstraint!
     private var containerBottomConstraint: NSLayoutConstraint!
 
@@ -159,16 +162,17 @@ class RegisterViewController: UIViewController {
     }
 
    
+    // Setup tổng UI của màn register.
     private func setupUI() {
         view.backgroundColor = .black
         addSubviews()
         setupBackground()
         setupTitle()
-        setupContainer()
-        //setupOTPModal()
+        formRegister()
     }
 
     // Thêm các view con
+    // Add các view gốc vào màn hình.
     private func addSubviews() {
         view.addSubview(backgroundSignUp)
         view.sendSubviewToBack(backgroundSignUp)
@@ -177,6 +181,7 @@ class RegisterViewController: UIViewController {
     }
     
     // Cài đặt ảnh nền
+    // Layout cho ảnh nền.
     private func setupBackground() {
         NSLayoutConstraint.activate([
             backgroundSignUp.topAnchor.constraint(equalTo: view.topAnchor),
@@ -187,6 +192,7 @@ class RegisterViewController: UIViewController {
     }
     
     // Cài đặt tiêu đề
+    // Layout cho tiêu đề.
     private func setupTitle() {
         NSLayoutConstraint.activate([
             textTittle.leadingAnchor.constraint(
@@ -200,69 +206,59 @@ class RegisterViewController: UIViewController {
         ])
     }
     
-    // Cài đặt container form
-    private func setupContainer() {
-        // Thêm gradient
+    // Tạo form register và layout cho form.
+    private func formRegister() {
+        // Nền gradient của khối dưới.
         container.layer.insertSublayer(gradientLayer, at: 0)
-        
-        // Nhóm Email
-        let emailGroup = UIStackView(arrangedSubviews: [
-            textEmail,
-            inputEmail,
-            errorEmail
-        ])
+
+        // Style input + button.
+        styleInput(inputEmail)
+        styleInput(inputPass)
+        styleInput(inputConfirmPass)
+        styleButton(registerButton)
+
+        // Card chứa form để UI gọn hơn.
+        let formCard = UIView()
+        formCard.backgroundColor = UIColor.white.withAlphaComponent(0.08)
+        formCard.layer.cornerRadius = 20
+        formCard.layer.borderWidth = 1
+        formCard.layer.borderColor = UIColor.white.withAlphaComponent(0.15).cgColor
+        formCard.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(formCard)
+
+        // Nhóm Email.
+        let emailGroup = UIStackView(arrangedSubviews: [textEmail, inputEmail, errorEmail])
         emailGroup.axis = .vertical
-        emailGroup.alignment = .leading
-        emailGroup.spacing = 6
+        emailGroup.alignment = .fill
+        emailGroup.spacing = 8
 
-        // Nhóm Password
-        let passGroup = UIStackView(arrangedSubviews: [
-            textPass,
-            inputPass,
-            errorPass
-        ])
+        // Nhóm Password.
+        let passGroup = UIStackView(arrangedSubviews: [textPass, inputPass, errorPass])
         passGroup.axis = .vertical
-        passGroup.alignment = .leading
-        passGroup.spacing = 6
+        passGroup.alignment = .fill
+        passGroup.spacing = 8
 
-        // Nhóm Confirm Password
-        let confirmPassGroup = UIStackView(arrangedSubviews: [
-            textConfirmPass,
-            inputConfirmPass,
-            errorConfirmPass
-        ])
+        // Nhóm Confirm Password.
+        let confirmPassGroup = UIStackView(arrangedSubviews: [textConfirmPass, inputConfirmPass, errorConfirmPass])
         confirmPassGroup.axis = .vertical
-        confirmPassGroup.alignment = .leading
-        confirmPassGroup.spacing = 6
+        confirmPassGroup.alignment = .fill
+        confirmPassGroup.spacing = 8
 
-        // Stack chính
-        let containerStack = UIStackView(arrangedSubviews: [
-            emailGroup,
-            passGroup,
-            confirmPassGroup,
-            registerButton
-        ])
+        // Stack form chính.
+        let containerStack = UIStackView(arrangedSubviews: [emailGroup, passGroup, confirmPassGroup, registerButton])
         containerStack.axis = .vertical
-        containerStack.spacing = 16
-        containerStack.alignment = .center
+        containerStack.spacing = 20
+        containerStack.alignment = .fill
         containerStack.translatesAutoresizingMaskIntoConstraints = false
+        formCard.addSubview(containerStack)
 
-        container.addSubview(containerStack)
-
-        // Chiều rộng input + button
+        // Chiều cao input + button.
         [inputEmail, inputPass, inputConfirmPass, registerButton].forEach {
             $0.translatesAutoresizingMaskIntoConstraints = false
-            $0.widthAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.85).isActive = true
-            $0.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        }
-        
-        // Chiều rộng error label
-        [errorEmail, errorPass, errorConfirmPass].forEach {
-            $0.translatesAutoresizingMaskIntoConstraints = false
-            $0.widthAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.85).isActive = true
+            $0.heightAnchor.constraint(equalToConstant: 50).isActive = true
         }
 
-        // Constraint container
+        // Constraint container trượt từ dưới lên.
         containerHeightConstraint = container.heightAnchor.constraint(equalToConstant: 600)
         containerHeightConstraint.isActive = true
 
@@ -275,9 +271,16 @@ class RegisterViewController: UIViewController {
         NSLayoutConstraint.activate([
             container.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             container.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            
-            containerStack.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            containerStack.centerYAnchor.constraint(equalTo: container.centerYAnchor)
+
+            formCard.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 20),
+            formCard.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -20),
+            formCard.topAnchor.constraint(equalTo: container.topAnchor, constant: 28),
+            formCard.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -28),
+
+            containerStack.leadingAnchor.constraint(equalTo: formCard.leadingAnchor, constant: 18),
+            containerStack.trailingAnchor.constraint(equalTo: formCard.trailingAnchor, constant: -18),
+            containerStack.topAnchor.constraint(equalTo: formCard.topAnchor, constant: 18),
+            containerStack.bottomAnchor.constraint(equalTo: formCard.bottomAnchor, constant: -18)
         ])
         
         view.layoutIfNeeded()
@@ -295,14 +298,30 @@ class RegisterViewController: UIViewController {
         }
     }
 
-    // =====================================================
-    // MARK: - XỬ LÝ SỰ KIỆN
-    // =====================================================
-    
+    // Style chung cho các ô input.
+    private func styleInput(_ textField: UITextField) {
+        textField.backgroundColor = UIColor.white.withAlphaComponent(0.92)
+        textField.textColor = .black
+        textField.layer.cornerRadius = 10
+        textField.layer.masksToBounds = true
+        textField.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 12, height: 1))
+        textField.leftViewMode = .always
+    }
+
+    // Style chung cho nút chính.
+    private func styleButton(_ button: UIButton) {
+        button.backgroundColor = .systemGreen
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        button.layer.cornerRadius = 12
+    }
+
+    // Gắn sự kiện tap cho nút Register.
     private func setupActions() {
         registerButton.addTarget(self, action: #selector(handleRegister), for: .touchUpInside)
     }
     
+    // Validate và gọi API gửi OTP.
     @objc private func handleRegister() {
         // Ẩn tất cả lỗi
         hideAllErrors()
@@ -332,11 +351,8 @@ class RegisterViewController: UIViewController {
             }
         }
     }
-    
-    // =====================================================
-    // MARK: - POPUP OTP (SwiftMessages)
-    // =====================================================
-    
+
+    // Hiện popup OTP ở giữa màn hình.
     private func showOTPModal() {
         let otpView = OTPModal()
         
@@ -358,6 +374,7 @@ class RegisterViewController: UIViewController {
     }
     
     // Gọi API đăng ký khi nhận OTP
+    // Gọi API đăng ký sau khi người dùng nhập OTP.
     private func handleSignUpWithOTP(otp: String, otpView: OTPModal) {
         guard let email = inputEmail.text,
               let password = inputPass.text else { return }
@@ -383,10 +400,8 @@ class RegisterViewController: UIViewController {
         }
     }
     
-    // =====================================================
-    // MARK: - KIỂM TRA FORM
-    // =====================================================
-    
+
+    // Kiểm tra dữ liệu nhập trước khi register.
     private func validateForm() -> Bool {
         var isValid = true
         
@@ -425,6 +440,7 @@ class RegisterViewController: UIViewController {
     }
     
     // Kiểm tra định dạng email
+    // Kiểm tra định dạng email.
     private func isValidEmail(_ email: String) -> Bool {
         let emailRegex = "[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}"
         let emailPredicate = NSPredicate(format: "SELF MATCHES %@", emailRegex)
@@ -432,22 +448,21 @@ class RegisterViewController: UIViewController {
     }
     
     // Hiện lỗi
+    // Hiện lỗi tại label tương ứng.
     private func showError(for label: UILabel, message: String) {
         label.text = message
         label.isHidden = false
     }
     
     // Ẩn tất cả lỗi
+    // Ẩn toàn bộ lỗi cũ.
     private func hideAllErrors() {
         errorEmail.isHidden = true
         errorPass.isHidden = true
         errorConfirmPass.isHidden = true
     }
 
-    // =====================================================
-    // MARK: - XỬ LÝ XOAY MÀN HÌNH
-    // =====================================================
-
+    // Update layout khi xoay màn hình.
     override func viewWillTransition(
         to size: CGSize,
         with coordinator: UIViewControllerTransitionCoordinator
@@ -461,13 +476,9 @@ class RegisterViewController: UIViewController {
         })
     }
 
-    // =====================================================
-    // MARK: - CẬP NHẬT GRADIENT
-    // =====================================================
-
+    // Cập nhật frame gradient sau khi layout xong.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         gradientLayer.frame = container.bounds
     }
 }
-

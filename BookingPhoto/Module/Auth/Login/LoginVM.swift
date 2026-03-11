@@ -3,58 +3,64 @@ import Foundation
 // MARK: - Login ViewModel (UIKit)
 /// ViewModel cho Login - quản lý logic login, không phụ thuộc SwiftUI
 final class LoginViewModel {
-    
-    // được gọi lại khi state thay đổi
+
+    // MARK: - State
+
+    // Callback để UI bind và render lại khi state đổi.
     var onStateChange: (() -> Void)?
-    
-    /// Trạng thái login
-    private(set) var isLoggedIn: Bool = false{
-        didSet{onStateChange?()}
+
+    // Trạng thái đã đăng nhập hay chưa.
+    private(set) var isLoggedIn: Bool = false {
+        didSet { onStateChange?() }
     }
-    
-    /// Thông báo lỗi (nil = không có lỗi)
+
+    // Lưu lỗi để UI hiện alert hoặc label.
     private(set) var errorMessage: String? {
-        didSet{onStateChange?()}
+        didSet { onStateChange?() }
     }
-    
-    /// Trạng thái loading
-    var isLoading: Bool = false {
-        didSet{onStateChange?()}
+
+    // Loading khi đang gọi API login.
+    private(set) var isLoading: Bool = false {
+        didSet { onStateChange?() }
     }
-    
+
     // MARK: - Dependencies
-    
-    /// Login service (inject qua protocol - dễ thay đổi, dễ test)
-    private let loginService : LoginService
+
+    // Service gọi API login.
+    private let loginService: LoginService
+
+    // Storage local để lưu token và email.
     private let keychainStorage = KeychainStorage.shared
     private let userDefaultsStorage = UserDefaultsStorage.shared
-    
+
     // MARK: - Init
-    
+
+    // Inject service và kiểm tra trạng thái login đã lưu.
     init(loginService: LoginService) {
         self.loginService = loginService
         checkLoginStatus()
     }
-    
-    // MARK: - Login
-    /// Gọi API login qua loginService, lưu token + email nếu thành công
+
+    // MARK: - Actions
+
+    // Gọi API login và lưu token/email nếu thành công.
     func login(email: String, password: String) async {
         isLoading = true
         errorMessage = nil
-        
+
         do {
-            // 1. Tạo request từ Interface
+            // Tạo body request từ dữ liệu form.
             let request = LoginRequest(email: email, password: password)
-            
-            // 2. Gọi API qua service (protocol)
+
+            // Gọi API login.
             let response = try await loginService.API_SignIn(req: request)
-            
-            // 3. Lưu token vào Keychain
+
+            // Lưu token vào Keychain.
             let tokenSaved = keychainStorage.setToken(response.token)
-            
-            // 4. Lưu email vào UserDefaults
+
+            // Lưu email vào UserDefaults.
             userDefaultsStorage.setEmail(response.email)
-            
+
             if tokenSaved {
                 isLoggedIn = true
                 errorMessage = nil
@@ -69,14 +75,13 @@ final class LoginViewModel {
             isLoggedIn = false
             print("Login failed: \(error.localizedDescription)")
         }
-        
+
         isLoading = false
     }
-    
-    // MARK: - Check Login Status
-    /// Kiểm tra trạng thái đăng nhập từ Keychain và UserDefaults
+
+    // Kiểm tra token/email đã lưu để biết user còn login không.
     func checkLoginStatus() {
-        if let savedToken = keychainStorage.getToken(),
+        if keychainStorage.getToken() != nil,
            let savedEmail = userDefaultsStorage.getEmail() {
             isLoggedIn = true
             print("User đã đăng nhập: \(savedEmail)")
@@ -85,8 +90,8 @@ final class LoginViewModel {
             print("User chưa đăng nhập")
         }
     }
-    
-    // MARK: - Logout
+
+    // Xóa dữ liệu local và reset state logout.
     func logout() {
         keychainStorage.deleteToken()
         userDefaultsStorage.deleteEmail()
@@ -94,9 +99,8 @@ final class LoginViewModel {
         errorMessage = nil
         print("Đã đăng xuất thành công")
     }
-    
-    // MARK: - Get Saved Credentials
-    /// Lấy thông tin đã lưu từ Keychain và UserDefaults
+
+    // Trả lại token/email đã lưu để nơi khác đọc.
     func getSavedCredentials() -> (token: String?, email: String?) {
         let savedToken = keychainStorage.getToken()
         let savedEmail = userDefaultsStorage.getEmail()
